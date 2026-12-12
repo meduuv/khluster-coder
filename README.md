@@ -13,7 +13,13 @@ A browser-based coding workspace powered by Groq. Describe a project in the top 
 npm install
 ```
 
-Create a local `.env` file:
+Copy the example environment file and add your key:
+
+```bash
+cp .env.example .env
+```
+
+Then set your key in `.env`:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
