@@ -111,6 +111,15 @@ function buildPreview(files) {
   const script = String(files["script.js"] || "").replace(/<\/script/gi, "<\\/script");
   const styleTag = `<style>\n${styles}\n</style>`;
   const scriptTag = `<script>\n${script}\n</script>`;
+  const policyTag = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; media-src data: blob:; connect-src 'none';">`;
+
+  if (/<head[^>]*>/i.test(documentHtml)) {
+    documentHtml = documentHtml.replace(/<head([^>]*)>/i, `<head$1>${policyTag}`);
+  } else if (/<html[^>]*>/i.test(documentHtml)) {
+    documentHtml = documentHtml.replace(/<html([^>]*)>/i, `<html$1><head>${policyTag}</head>`);
+  } else {
+    documentHtml = `<head>${policyTag}</head>\n${documentHtml}`;
+  }
 
   if (/<\/head>/i.test(documentHtml)) {
     documentHtml = documentHtml.replace(/<\/head>/i, `${styleTag}\n</head>`);
@@ -152,6 +161,7 @@ export default function App() {
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [previewVersion, setPreviewVersion] = useState(0);
   const editorRef = useRef(null);
+  const providerRegisteredRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -223,6 +233,16 @@ export default function App() {
     editor.onDidChangeCursorPosition(({ position }) => {
       setCursor({ line: position.lineNumber, column: position.column });
     });
+    editor.addAction({
+      id: "khluster.accept-ai-completion",
+      label: "Accept AI completion",
+      keybindings: [monaco.KeyCode.Tab],
+      precondition: "inlineSuggestionVisible",
+      run: (activeEditor) => activeEditor.trigger("khluster", "editor.action.inlineSuggest.commit", {})
+    });
+
+    if (!providerRegisteredRef.current) {
+      providerRegisteredRef.current = true;
 
     monaco.languages.registerInlineCompletionsProvider(
       ["html", "css", "javascript"],
@@ -293,6 +313,7 @@ export default function App() {
         freeInlineCompletions() {}
       }
     );
+    }
   }
 
   function updateFile(value) {
