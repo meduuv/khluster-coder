@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     messages = [
       {
         role: "system",
-        content: "You are a senior frontend engineer. Return one valid JSON object with exactly three string properties: html, css, and js. html must be a complete HTML5 document with a viewport meta tag. Put all styling in css and all behavior in js. Do not put inline style tags or inline script tags in html. Build a polished, responsive, accessible interface that fully implements the request. Use semantic HTML, thoughtful empty states, working interactions, and sensible mobile layouts. Do not use external libraries, remote assets, or external network requests. Do not include Markdown fences or explanations."
+        content: "You are a senior frontend engineer. Return one valid JSON object with exactly three string properties: html, css, and js. html must be a complete HTML5 document with a viewport meta tag. Put all styling in css and all behavior in js. Do not put inline style tags, inline script tags, stylesheet link tags, or script src attributes in html because the separate css and js files are injected into the preview automatically. Build a polished, responsive, accessible interface that fully implements the request. Use semantic HTML, thoughtful empty states, working interactions, and sensible mobile layouts. Do not use external libraries, remote assets, or external network requests. Do not include Markdown fences or explanations."
       },
       {
         role: "user",
